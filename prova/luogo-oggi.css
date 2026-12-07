@@ -1,0 +1,22 @@
+/* Oggi (luogo-oggi.js). Poche regole, solo con le variabili di stile.css: chi monta le porta in stile.css.
+   Il luogo riempie lo schermo: testata e gesto fermi, l'elenco dei setup scorre in verticale in mezzo. */
+.oggi { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--spazio) }
+.oggi-testa { flex: none; padding: 4px 2px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.oggi-testa h1 { font-size: var(--t1); font-weight: 800; display: flex; align-items: baseline; gap: 10px; min-width: 0 }
+.oggi-data { font-size: var(--t2); font-weight: 650; color: var(--testo2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.oggi > .elenco { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 }
+.oggi .riga-setup .cresce { display: flex; flex-direction: column; gap: 2px }
+.oggi .riga-setup b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.oggi .riga-setup .da-scegliere { color: var(--testo2); font-weight: 500 }
+.oggi .riga-setup .dx { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px }
+/* i segni delle sezioni: colorati se la sezione ha qualcosa, appena visibili se è vuota */
+.contiene { display: flex; gap: 6px; margin-top: 2px }
+.contiene > span { display: grid; color: var(--bordo) }
+.contiene > span.pieno { color: var(--c) }
+.contiene .i { width: 18px; height: 18px }
+/* il gesto, in basso vicino al pollice: "Come il precedente" è il tasto più grande dello schermo */
+.oggi-giu { flex: none; display: flex; gap: var(--spazio); padding-top: 2px }
+.oggi-giu > .tasto { flex: 1; min-height: 68px }
+.oggi-giu > .tasto.cresce { flex: 2 }
+.oggi-come { flex-direction: column; gap: 0; line-height: 1.1; padding: 0 10px }
+.oggi-come-2 { font-size: var(--t3); font-weight: 600; opacity: .72; max-width: 100%; overflow: hidden; text-overflow: ellipsis }

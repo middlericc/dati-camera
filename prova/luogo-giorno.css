@@ -1,0 +1,33 @@
+/* Giorno (luogo-giorno.js). Poche regole, solo con le variabili di stile.css: chi monta le porta in stile.css.
+   La pagina scorre normalmente in #schermo; i blocchi sono le righe di stile.css (.riga), uno sotto l'altro. */
+.giorno-luogo { display: flex; flex-direction: column; gap: var(--spazio); padding-bottom: 88px }   /* l'ultimo tasto sale sopra la tosta */
+.giorno-testa { padding: 4px 2px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.giorno-testa h1 { font-size: var(--t1); font-weight: 800; display: flex; align-items: baseline; gap: 10px; min-width: 0 }
+.giorno-data { font-size: var(--t2); font-weight: 650; color: var(--testo2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.giorno-pila { display: flex; flex-direction: column; gap: var(--spazio); align-self: stretch }
+.giorno-data-campo { flex: 1.3; min-width: 0 }
+.giorno-data-campo input { min-height: 52px; width: 100% }
+.riga .fila > .valore { flex: 1 }
+/* gettoni: giorni salvati, lenti e filtri; vanno a capo e prendono la larghezza del testo */
+.gettoni { display: flex; flex-wrap: wrap; gap: var(--spazio) }
+.gettoni > .scelta, .gettoni > .tasto { flex: none; min-width: 52px; padding: 0 12px }
+.giorno-scene { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column }
+.giorno-scene > li { display: flex; align-items: center; gap: 8px; min-height: 48px; border-top: 1px solid var(--bordo); padding: 2px 0 }
+.giorno-scene > li:first-child { border-top: 0 }
+.giorno-scene .cresce { flex: 1; min-width: 0; font-size: var(--t3) }
+.giorno-scene b, .giorno-anteprima b { font-size: var(--t2) }
+.giorno-nota { display: block }
+.giorno-aggiungi { align-items: flex-end }
+.giorno-aggiungi > .campo { flex: 1; min-width: 0 }
+.giorno-aggiungi > .tasto { min-height: 52px }
+.giorno-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spazio) var(--margine) }
+.giorno-griglia input { width: 100%; min-width: 0 }
+.giorno-piede { padding: 4px 2px; display: flex; flex-direction: column }
+/* il foglio del caricamento */
+.giorno-anteprima { display: flex; flex-direction: column; gap: var(--spazio) }
+.giorno-anteprima-box { background: var(--rilievo); border-radius: var(--raggio); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px }
+.giorno-anteprima-box ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 4px }
+.giorno-avvisi { color: var(--avviso); font-size: var(--t3) }
+.giorno-errore { display: flex; gap: 8px; align-items: flex-start; color: var(--errore); font-size: var(--t3); font-weight: 650 }
+.giorno-errore .i { flex: none; width: 22px; height: 22px }
+.giorno-errore[hidden] { display: none }

@@ -1,0 +1,273 @@
+/* Dati camera, seconda versione: il sistema visivo.
+   Tutto ciò che si cambia a mano sta nelle variabili qui sotto. Scuro di base, chiaro se il telefono è in chiaro.
+   Un colore per sezione (le classi .s-*): il colore non è mai l'unico segno, c'è sempre icona e nome. */
+:root {
+  color-scheme: dark;
+  /* superfici e testo: grigio scuro neutro, non nero */
+  --fondo: #1a1b1d; --piano: #25272a; --rilievo: #33363a; --bordo: #464a50;
+  --testo: #f1f1ef; --testo2: #adb1b6;
+  /* azione principale (+ Ciak, Nuovo setup, Esporta tutto): color gesso, l'unica superficie chiara */
+  --azione: #f4f1ea; --su-azione: #1a1b1d;
+  /* stati: sempre con icona e parola */
+  --ok: #5fd08a; --avviso: #f0b541; --errore: #ff6b5e;
+  /* un colore per sezione; --su-colore è il testo sopra un tasto scelto */
+  --scena: #c79bf2; --lente: #6fb1ff; --posizione: #4fd1d9; --movimento: #5fd6a0;
+  --macchina: #9fb0c3; --effetti: #ff8fb1; --witness: #9a9cff; --foto: #b5d95a;
+  --su-colore: #1a1b1d;
+  --velo: rgba(4, 7, 10, .62);
+  /* gerarchia: primo livello, secondo (valori), terzo (nomi, etichette, aiuti); mai sotto 17 px */
+  --t1: 30px; --t2: 21px; --t3: 17px;
+  /* misure: tasti della plancia, tasti dei pannelli e del tastierino, azione principale */
+  --tasto: 52px; --tasto-largo: 56px; --azione-h: 60px;
+  --raggio: 14px; --margine: 12px; --spazio: 6px;
+  --sicuro-su: env(safe-area-inset-top, 0px); --sicuro-giu: env(safe-area-inset-bottom, 0px);
+  --durata: 180ms;
+  --c: var(--testo2);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fondo: #f0f0ee; --piano: #ffffff; --rilievo: #e6e7e5; --bordo: #cfd1cf;
+    --testo: #1a1b1d; --testo2: #5a5e63;
+    --azione: #1a1b1d; --su-azione: #ffffff;
+    --ok: #14804d; --avviso: #9a5f00; --errore: #c8261b;
+    --scena: #7b3fc4; --lente: #1f6fd6; --posizione: #0b7f8a; --movimento: #14804d;
+    --macchina: #55657a; --effetti: #c93567; --witness: #4d4fd1; --foto: #5c7a0a;
+    --su-colore: #ffffff;
+    --velo: rgba(20, 22, 26, .45);
+  }
+}
+/* la sezione di un elemento: dà --c a lui e a tutto ciò che contiene */
+.s-scena { --c: var(--scena) } .s-lente { --c: var(--lente) } .s-posizione { --c: var(--posizione) } .s-movimento { --c: var(--movimento) }
+.s-macchina { --c: var(--macchina) } .s-effetti { --c: var(--effetti) } .s-witness { --c: var(--witness) } .s-foto { --c: var(--foto) }
+.s-ciak { --c: var(--ok) }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { min-height: 100dvh; background: var(--fondo); color: var(--testo); overflow-x: hidden;
+  font: 500 var(--t3)/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent }
+button { font: inherit; color: inherit; border: 0; text-align: inherit; cursor: pointer; touch-action: manipulation }
+button:disabled { cursor: default; opacity: .45 }
+:focus-visible { outline: 3px solid var(--c, var(--testo)); outline-offset: 2px }
+.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+.t1 { font-size: var(--t1); font-weight: 800 } .t2 { font-size: var(--t2); font-weight: 650 }
+.t3 { font-size: var(--t3); font-weight: 500; color: var(--testo2) }
+.cresce { flex: 1; min-width: 0 } .a-destra { margin-left: auto }
+.solo-lettore { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+b { font-weight: 650 }
+[hidden] { display: none !important }
+
+/* ---------- ossatura della pagina: striscia fissa in cima, luogo, barra dei luoghi ---------- */
+body.app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden }
+#strisce { flex: none; display: flex; flex-direction: column; gap: var(--spazio); padding: 0 var(--margine) }
+#strisce:not(:empty) { padding-top: calc(var(--sicuro-su) + 6px) }
+#schermo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  gap: var(--spazio); padding: calc(var(--sicuro-su) + 4px) var(--margine) var(--margine) }
+#strisce:not(:empty) + #schermo { padding-top: 6px }
+.attesa { color: var(--testo2); padding: 24px 4px }
+/* il setup è a tutto schermo e non scorre: la plancia riempie lo schermo, la barra del setup sta in fondo */
+body[data-luogo=setup] #schermo { padding-bottom: 0; overflow: hidden }
+.plancia { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--spazio) }
+/* un luogo ancora vuoto */
+.vuoto-luogo { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 24px }
+.vuoto-luogo .segno { width: 56px; height: 56px; border-radius: 16px } .vuoto-luogo .segno .i { width: 30px; height: 30px }
+.vuoto-luogo h1 { font-size: var(--t1); font-weight: 800 }
+
+/* ---------- tasti: .tasto fa qualcosa, .scelta si accende ---------- */
+.tasto, .scelta { min-height: var(--tasto); min-width: 44px; border-radius: var(--raggio); background: var(--rilievo); font-size: var(--t2); font-weight: 650;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; white-space: nowrap; user-select: none;
+  transition: background-color var(--durata), color var(--durata), transform 90ms }
+.tasto:active:not(:disabled), .scelta:active:not(:disabled) { transform: scale(.97) }
+.tasto.piano { background: transparent; border: 1.5px solid var(--bordo) }
+.tasto.azione { background: var(--azione); color: var(--su-azione); min-height: var(--azione-h); font-size: 24px; font-weight: 800 }
+.tasto.due { font-size: var(--t3); line-height: 1.15; white-space: normal; text-align: center; min-height: var(--azione-h) }
+.tasto.stretto { padding: 0 10px; flex: none }
+.tasto.pericolo { color: var(--errore); border-color: currentColor }
+.tasto.leggero { background: none; color: var(--testo2); font-size: var(--t3); font-weight: 500 }
+.scelta[aria-pressed=true] { background: var(--c); color: var(--su-colore); font-weight: 750 }
+.scelta.multipla[aria-pressed=true]::before { content: "✓"; font-weight: 800 }
+/* come prima: uguale al setup precedente, non ancora guardato */
+.scelta.prima[aria-pressed=true] { background: color-mix(in srgb, var(--c) 30%, var(--piano)); color: var(--testo); box-shadow: inset 0 0 0 1.5px var(--c) }
+.scelta.prima[aria-pressed=true]::before { content: "="; color: var(--testo2); font-weight: 650 }
+
+/* il riquadro di sezione: icona nel colore della sezione su un fondo dello stesso colore, tenue */
+.segno { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; color: var(--c);
+  background: color-mix(in srgb, var(--c) 20%, var(--piano)) }
+.segno .i { width: 22px; height: 22px }
+.segno.grande { width: 40px; height: 40px; border-radius: 12px } .segno.grande .i { width: 26px; height: 26px }
+.segno.pieno { background: var(--c); color: var(--su-colore) }
+/* nome di sezione: riquadro + nome (+ a destra un riassunto o un rimando) */
+.nome { display: flex; align-items: center; gap: 8px; min-height: 32px; color: var(--testo2); font-size: var(--t3) }
+.nome > .a-destra { color: var(--testo); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+.nome.grande { font-size: 24px; font-weight: 800; color: var(--testo) }
+
+/* ---------- testata (setup e luoghi) ---------- */
+.su { min-height: 56px; flex: none; display: flex; align-items: center; gap: 8px }
+.su .tasto { padding: 0 12px 0 6px; font-size: var(--t3) }
+.titolo { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; gap: 2px }
+.titolo b { font-size: 26px; font-weight: 800; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.testa { flex: none; padding: 6px 2px 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px }
+.testa h1 { font-size: var(--t1); font-weight: 800; width: 100% }
+/* stato del salvataggio: spunta e ora, tre puntini mentre scrive, rosso se fallisce */
+.salvato { display: flex; align-items: center; gap: 4px; color: var(--ok); font-size: var(--t3); white-space: nowrap; min-width: 56px; justify-content: flex-end }
+.salvato .i { width: 20px; height: 20px }
+.salvato.scrive { color: var(--testo2) }
+.salvato.scrive .puntini { display: inline-flex; gap: 3px }
+.salvato.scrive .puntini i { width: 6px; height: 6px; border-radius: 3px; background: currentColor; animation: puntino 1s infinite }
+.salvato.scrive .puntini i:nth-child(2) { animation-delay: .15s } .salvato.scrive .puntini i:nth-child(3) { animation-delay: .3s }
+.salvato.errore { color: var(--errore); font-weight: 700 }
+@keyframes puntino { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+
+/* ---------- riga diretta: una sezione che si cambia sulla plancia, con un tocco ---------- */
+.riga { background: var(--piano); border-radius: var(--raggio); padding: 8px 10px; display: flex; flex-direction: column; gap: var(--spazio); flex: none }
+.riga.cresce { flex: 1 }
+.riga.prima { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--c) 45%, transparent) }
+.fila { display: flex; gap: var(--spazio); align-items: center; min-width: 0 }
+.fila > .scelta { flex: 1; padding: 0; min-width: 44px }
+.fila > .tasto { flex: 1 } .fila > .tasto.cresce { flex: 1.6 } .fila > .tasto.stretto, .fila > .segno { flex: none }
+/* scelte che vanno a capo da sole quando sono tante (8 lenti, 6 scene): mai più strette di 44 px */
+.scelte { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: var(--spazio) }
+.scelte > .scelta { padding: 0 4px }
+.scelte.strette { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)) }
+.fila > .scelte { flex: 1; min-width: 0 }
+.scelte.larghe { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) }
+.scelte.larghe > .scelta { font-size: var(--t3); padding: 0 8px }
+.frasi { display: flex; flex-wrap: wrap; gap: var(--spazio) } .frasi > .scelta { font-size: var(--t3); padding: 0 12px }
+/* − valore + */
+.passo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; background: var(--rilievo); border-radius: var(--raggio); min-height: var(--tasto) }
+.passo > span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.passo b { font-size: var(--t2) }
+.passo > button { width: 44px; min-width: 44px; min-height: var(--tasto); padding: 0; background: transparent; color: var(--c); display: grid; place-items: center; border-radius: var(--raggio) }
+/* un valore con la sua etichetta, che si tocca per cambiarlo (apre il tastierino) */
+.valore { flex: 1; min-width: 0; min-height: 56px; border-radius: var(--raggio); background: var(--rilievo); display: flex; flex-direction: column; gap: 2px;
+  align-items: flex-start; justify-content: center; padding: 0 10px; text-align: left }
+.valore > .t3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+.valore b { font-size: var(--t2); white-space: nowrap }
+.valore small, .piastrella small { font-size: var(--t3); font-weight: 500; color: var(--testo2) }
+.valore.vuoto { background: transparent; border: 1.5px dashed var(--bordo) }
+.valore.vuoto b { color: var(--testo2); font-weight: 500; font-size: var(--t3) }
+.valore.prima b { color: var(--testo2); font-weight: 500 } .valore.prima b::before { content: "= " }
+.valore.errore, .piastrella.errore, .campo.errore input, .campo.errore textarea { box-shadow: inset 0 0 0 2px var(--errore) }
+.frase-errore { color: var(--errore); font-size: var(--t3); display: flex; gap: 6px; align-items: center }
+.frase-errore .i { width: 20px; height: 20px }
+
+/* ---------- piastrelle: una sezione riassunta in una riga, un tocco apre il pannello ---------- */
+.piastrelle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--spazio); flex: none }
+.piastrella { background: var(--piano); border-radius: var(--raggio); min-height: 54px; padding: 4px 8px; display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left }
+.piastrella > .testo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.piastrella .etichetta { color: var(--testo2); font-size: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.piastrella b { display: block; font-size: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.piastrella.larga { grid-column: 1 / -1 } .piastrella.larga b { font-size: 19px }
+.piastrella.vuota { background: transparent; border: 1.5px dashed var(--bordo) }
+.piastrella.vuota b, .piastrella.prima b { color: var(--testo2); font-weight: 500 }
+.piastrella.prima b::before { content: "= " }
+.larga { grid-column: 1 / -1 }
+.mini { width: 44px; height: 44px; border-radius: 8px; flex: none; background: var(--rilievo); object-fit: cover; display: block }
+
+/* ---------- barra in basso del setup: ciak presi, + Ciak, Nuovo come questo ---------- */
+.giu { margin: auto calc(-1 * var(--margine)) 0; padding: 6px var(--margine) calc(var(--sicuro-giu) + 6px); background: var(--piano); border-top: 1px solid var(--bordo);
+  display: flex; flex-direction: column; gap: var(--spazio); flex: none }
+.ciak-fila { display: flex; gap: var(--spazio); align-items: center; min-width: 0 }
+.ciak-fila > .scelta { flex: none; width: 52px; padding: 0; gap: 0; font-size: 19px }
+.ciak-fila > .scelta[aria-pressed=true]::before { content: "✓"; font-size: 15px; font-weight: 800; margin-right: 1px }
+.ciak-fila > .altri { width: auto; padding: 0 10px; font-size: var(--t3) }
+.batte { animation: batte 260ms ease-out }
+@keyframes batte { 0% { transform: scale(1) } 40% { transform: scale(1.12) } 100% { transform: scale(1) } }
+/* le strisce del ciak sul tasto principale (chicca) */
+.tasto.azione.strisce { background-image: repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--su-azione) 9%, transparent) 14px 28px) }
+
+/* ---------- barra dei luoghi ---------- */
+.luoghi { flex: none; padding: 0 var(--margine) var(--sicuro-giu); background: var(--piano); border-top: 1px solid var(--bordo); display: flex }
+.luogo { flex: 1; min-height: 58px; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--testo2); position: relative; font-size: var(--t3) }
+.luogo[aria-current=page] { color: var(--testo); font-weight: 750 }
+.luogo[aria-current=page] .i { stroke-width: 2.4 }
+.pallino { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 26px; height: 26px; border-radius: 13px; padding: 0 6px;
+  background: var(--avviso); color: #10151b; font-weight: 800; font-size: var(--t3); display: grid; place-items: center }
+
+/* ---------- strisce: avvisi che restano finché non si risolvono ---------- */
+.striscia { min-height: var(--tasto); border-radius: var(--raggio); padding: 6px 6px 6px 10px; display: flex; align-items: center; gap: 10px; flex: none;
+  --s: var(--avviso); background: color-mix(in srgb, var(--s) 14%, var(--fondo)); border: 1.5px solid var(--s) }
+.striscia > .i { color: var(--s) }
+.striscia > p { flex: 1; min-width: 0 }
+.striscia > .tasto { flex: none; min-height: 44px; font-size: var(--t3); padding: 0 12px; min-height: var(--tasto) }
+.striscia.errore { --s: var(--errore) } .striscia.ok { --s: var(--ok) } .striscia.info { --s: var(--bordo) }
+.striscia.info > .i { color: var(--testo2) }
+
+/* ---------- avviso che passa (tosta) ---------- */
+.tostapane { position: fixed; left: var(--margine); right: var(--margine); bottom: calc(var(--sicuro-giu) + 72px); z-index: 30; display: flex; justify-content: center; pointer-events: none }
+.tosta { pointer-events: auto; background: var(--testo); color: var(--fondo); border-radius: var(--raggio); padding: 6px 6px 6px 14px; min-height: var(--tasto);
+  display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); animation: sale var(--durata) ease-out }
+.tosta > .tasto { background: color-mix(in srgb, var(--fondo) 12%, var(--testo)); color: var(--fondo); font-size: var(--t3) }
+
+/* ---------- pannello dal basso (foglio): velo, maniglia, icone delle sezioni, corpo, Fatto ---------- */
+.velo { position: fixed; inset: 0; background: var(--velo); z-index: 20; opacity: 0; transition: opacity var(--durata) }
+.foglio { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: calc(100dvh - var(--sicuro-su) - 16px);
+  background: var(--piano); border-radius: 22px 22px 0 0; border-top: 3px solid var(--c);
+  padding: 4px 10px calc(var(--sicuro-giu) + 10px); display: flex; flex-direction: column; gap: 8px;
+  transform: translateY(100%); transition: transform var(--durata) cubic-bezier(.2, .8, .2, 1); box-shadow: 0 -10px 40px rgba(0, 0, 0, .3) }
+.velo.aperto { opacity: 1 } .foglio.aperto { transform: none }
+.foglio.in-pagina { position: relative; transform: none; max-height: none; z-index: auto; box-shadow: none }
+.maniglia { width: 40px; height: 5px; border-radius: 3px; background: var(--bordo); margin: 2px auto 0; flex: none }
+.foglio-testa { display: flex; align-items: center; gap: 10px; flex: none; min-height: 44px }
+.foglio-testa h2 { font-size: 24px; font-weight: 800; flex: 1; min-width: 0 }
+.foglio-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 2px 0 }
+.foglio-piede { flex: none; display: flex; gap: var(--spazio) }
+.foglio-piede > .tasto { flex: 1 }
+/* le 8 icone delle sezioni in cima al foglio, per passare dall'una all'altra senza chiudere */
+.sezioni { display: flex; gap: 2px; flex: none }
+.sezioni > button { flex: 1; min-width: 44px; min-height: var(--tasto); border-radius: 12px; background: none; color: var(--c); display: grid; place-items: center; opacity: .75 }
+.sezioni > button[aria-selected=true] { background: color-mix(in srgb, var(--c) 24%, var(--piano)); opacity: 1; box-shadow: inset 0 -3px 0 var(--c) }
+/* un gruppo di campi dentro il foglio */
+.gruppo { display: flex; flex-direction: column; gap: var(--spazio) }
+.gruppo > .t3 { padding: 0 2px }
+/* "Altro": i campi rari, chiusi sotto un tasto nello stesso foglio */
+.altro { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--bordo); padding-top: 8px }
+.altro-tasto { justify-content: space-between; font-size: var(--t3); background: none; padding: 0 4px; color: var(--testo2) }
+.altro-tasto .i { transition: transform var(--durata) }
+.altro-tasto[aria-expanded=true] .i { transform: rotate(180deg) }
+.altro-corpo { display: flex; flex-direction: column; gap: 10px }
+
+/* ---------- campi di testo (la tastiera di iOS resta per i testi) ---------- */
+.campo { display: flex; flex-direction: column; gap: 4px }
+.campo > span { color: var(--testo2); font-size: var(--t3) }
+.campo input, .campo textarea { font: inherit; font-size: 19px; color: var(--testo); background: var(--fondo); border: 1.5px solid var(--bordo); border-radius: var(--raggio);
+  min-height: var(--tasto); padding: 10px 12px; width: 100% }
+.campo textarea { min-height: 96px; line-height: 1.3; resize: vertical }
+.campo input:focus, .campo textarea:focus { outline: none; border-color: var(--c, var(--testo)) }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--testo2); opacity: .8 }
+
+/* ---------- parole di set spiegate: un tocco sul nome, una riga ---------- */
+.parola { background: none; padding: 0 2px; min-height: var(--tasto); display: inline-flex; align-items: center; gap: 4px; color: inherit; font-size: inherit }
+.parola::after { content: "?"; width: 20px; height: 20px; border-radius: 10px; border: 1.5px solid var(--testo2); color: var(--testo2); font-size: 14px; font-weight: 700; display: grid; place-items: center }
+.aiuto-riga { color: var(--testo2); font-size: var(--t3); line-height: 1.35; padding: 6px 10px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); border-radius: 0 10px 10px 0 }
+
+/* ---------- tastierino nostro per i numeri ---------- */
+.tastierino { display: flex; flex-direction: column; gap: var(--spazio) }
+.tastierino-schermo { min-height: 64px; border-radius: var(--raggio); background: var(--fondo); border: 1.5px solid var(--c); display: flex; align-items: baseline; justify-content: flex-end;
+  gap: 6px; padding: 10px 14px; font-size: var(--t1); font-weight: 800 }
+.tastierino-schermo .valore-scritto { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+.tastierino-schermo .vuoto { color: var(--testo2); font-weight: 500; font-size: var(--t3) }
+.tastierino-schermo small { font-size: var(--t3); color: var(--testo2); font-weight: 500 }
+.tastierino-tasti { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spazio) }
+.tastierino-tasti > .tasto { min-height: var(--tasto-largo); font-size: 26px; font-weight: 650 }
+.tastierino-tasti > .tasto.segno-tasto { font-size: var(--t2) }
+.rapidi { display: flex; gap: var(--spazio); overflow: hidden }
+.rapidi > .scelta { flex: 1; min-width: 0; padding: 0 6px; font-size: 19px }
+
+/* ---------- Oggi: elenco dei setup ---------- */
+.elenco { display: flex; flex-direction: column; gap: var(--spazio) }
+.riga-setup { background: var(--piano); border-radius: var(--raggio); min-height: 68px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; flex: none; text-align: left; width: 100% }
+.riga-setup .n { width: 36px; height: 36px; border-radius: 18px; background: var(--rilievo); display: grid; place-items: center; font-weight: 750; font-size: var(--t2); flex: none }
+.riga-setup b { font-size: var(--t2); display: block } .riga-setup .t3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.riga-setup .dx { text-align: right; margin-left: auto } .riga-setup .dx b { font-size: var(--t3) }
+.riga-setup.ora { box-shadow: inset 0 0 0 2px var(--azione) }
+
+/* ---------- animazioni: le chicche si spengono se il telefono chiede meno movimento ---------- */
+@keyframes sale { from { transform: translateY(16px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}

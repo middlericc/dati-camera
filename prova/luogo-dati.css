@@ -1,0 +1,25 @@
+/* Dati (luogo-dati.js). Poche regole, solo con le variabili di stile.css: chi monta le porta in stile.css.
+   Il luogo scorre in verticale dentro #schermo: prima il conto e Esporta tutto, poi lo stato, il ripristino, il cestino. */
+.dati { display: flex; flex-direction: column; gap: var(--margine); padding-bottom: 8px; min-width: 0 }
+.dati-testa { padding: 4px 2px 0; display: flex; flex-direction: column; gap: 2px }
+.dati-testa h1 { font-size: var(--t1); font-weight: 800 }
+.dati-scheda { background: var(--piano); border-radius: var(--raggio); padding: 12px; display: flex; flex-direction: column; gap: var(--spazio); min-width: 0 }
+.dati-scheda h2 { font-size: var(--t2); font-weight: 750; display: flex; align-items: center; gap: 8px }
+.dati .tasto { white-space: normal; text-align: center; line-height: 1.15 }
+.dati-fila { display: flex; gap: var(--spazio); min-width: 0 }
+.dati-fila > .tasto { flex: 1 1 0; min-width: 0; padding: 0 8px }
+/* il conto: il numero grande; giallo se c'è qualcosa da far uscire, verde se è tutto fuori */
+.dati-conto { border-left: 6px solid var(--avviso) }
+.dati-conto.tutto { border-left-color: var(--ok) }
+.dati-numero { font-size: var(--t1); font-weight: 800; line-height: 1.1 }
+.dati-conto.tutto .dati-numero { color: var(--ok) }
+.dati-pronto { font-size: var(--t2); font-weight: 650 }
+.dati-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-width: 0 }
+.dati-riga > b { text-align: right; font-size: var(--t3); min-width: 0; overflow-wrap: anywhere }
+.dati-riga.errore > b { color: var(--errore) }
+.dati-riga.avviso > b { color: var(--avviso) }
+.dati-voce { display: flex; align-items: center; gap: 10px; min-height: var(--tasto); border-top: 1px solid var(--bordo); padding-top: var(--spazio) }
+.dati-voce .cresce { display: flex; flex-direction: column; gap: 2px }
+.dati-voce b { font-size: var(--t3) }
+.file-nascosto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none }
+.dati label.tasto { position: relative; cursor: pointer }

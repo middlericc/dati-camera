@@ -1,0 +1,26 @@
+/* Le foto del setup (foto-ui.js): la striscia delle miniature, la foto grande. Solo variabili di stile.css. */
+.foto-ui .foto-tasti > .tasto { min-height: 52px }
+.foto-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden }
+
+/* La striscia: scorre solo in orizzontale dentro di sé; le celle hanno misura fissa, così il foglio non salta quando arrivano le immagini */
+.foto-striscia { display: flex; gap: var(--spazio); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; min-width: 0; max-width: 100%; scrollbar-width: thin }
+.foto-mini { flex: none; position: relative; width: 76px; height: 76px; padding: 0; border-radius: calc(var(--raggio) - 4px); overflow: hidden;
+  border: 1.5px solid var(--bordo); background: var(--rilievo); scroll-snap-align: end; color: var(--testo2) }
+.foto-mini img { width: 100%; height: 100%; object-fit: cover; display: block }
+.foto-mini .foto-n { position: absolute; left: 3px; bottom: 3px; min-width: 24px; padding: 0 5px; border-radius: 9px; font-size: var(--t3); font-weight: 600;
+  line-height: 22px; text-align: center; background: var(--fondo); color: var(--testo); opacity: .88 }
+.foto-mini.alleggerita::after { content: ''; position: absolute; right: 5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--testo); background: var(--fondo) }
+.foto-mini.manca { border-style: dashed }
+.foto-mini.lavora { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-style: dashed; border-color: var(--foto) }
+.foto-mini.lavora .t3 { font-size: var(--t3) }
+.foto-mini .ruota { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--bordo); border-top-color: var(--foto); animation: foto-ruota .8s linear infinite }
+@keyframes foto-ruota { to { transform: rotate(360deg) } }
+.foto-tolte { align-items: center }
+.foto-tolte > .tasto { min-height: 44px }
+
+/* La foto grande, nel foglio sopra quello della sezione */
+.foto-vista { margin: 0; display: flex; justify-content: center; align-items: center; background: var(--rilievo); border-radius: var(--raggio); overflow: hidden; min-height: 160px }
+.foto-vista img { max-width: 100%; max-height: 52vh; display: block; object-fit: contain }
+.foto-vista.alleggerita img { image-rendering: auto; filter: saturate(.85) }
+@media (prefers-reduced-motion: reduce) { .foto-mini .ruota { animation: none } }

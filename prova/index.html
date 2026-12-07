@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Dati camera</title>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#1a1b1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f0f0ee" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prova camera">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="icon" href="icona-192.png">
+<link rel="stylesheet" href="stile.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="app">
+<div id="strisce" aria-live="polite"></div>
+<main id="schermo"><p class="attesa">Dati camera si sta aprendo…</p></main>
+<nav id="barra" class="luoghi" aria-label="Luoghi"></nav>
+<noscript><p class="attesa">Dati camera ha bisogno di JavaScript acceso.</p></noscript>
+</body>
+</html>
