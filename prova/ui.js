@@ -256,13 +256,18 @@ export const foglio = {
 export function costruisciTastierino(valore = '', o = {}, { conferma = () => {} } = {}) {
   const decimali = o.decimali !== false, max = o.cifre || 6;
   let t = String(valore ?? '').trim().replace('.', ',');
+  // Il valore che c'era si mostra da sostituire: il primo tasto che scrive (cifra o virgola) lo sostituisce, come un campo
+  // che si apre con tutto selezionato; Cancella o Svuota lo correggono. Una regola sola per tutti i numeri.
+  let fresco = t !== '', segno = false;
   const schermo = el('div', { class: 'tastierino-schermo', role: 'status', 'aria-live': 'polite' });
-  const mostra = () => schermo.replaceChildren(t ? el('span', { class: 'valore-scritto', testo: t }) : el('span', { class: 'vuoto', testo: 'vuoto' }), o.unita && t ? el('small', { testo: o.unita }) : null);
+  // filter(Boolean): replaceChildren scrive null come testo ("null" sullo schermo)
+  const mostra = () => schermo.replaceChildren(...[t ? el('span', { class: fresco ? 'valore-scritto da-sostituire' : 'valore-scritto', testo: t }) : el('span', { class: 'vuoto', testo: 'vuoto' }), o.unita && t ? el('small', { testo: o.unita }) : null].filter(Boolean));
   const pulito = () => t.replace(/,$/, '').replace(/^-$/, '');
   const premi = k => {
-    if (k === 'cancella') t = t.slice(0, -1);
-    else if (k === 'svuota') t = '';
-    else if (k === 'meno') t = t.startsWith('-') ? t.slice(1) : '-' + t;
+    if (fresco && (/^\d$/.test(k) || (k === ',' && decimali))) { t = segno && t.startsWith('-') ? '-' : ''; fresco = false; }
+    if (k === 'cancella') { t = t.slice(0, -1); fresco = false; }
+    else if (k === 'svuota') { t = ''; fresco = false; }
+    else if (k === 'meno') { t = t.startsWith('-') ? t.slice(1) : '-' + t; segno = true; }
     else if (k === ',') { if (!decimali || t.includes(',')) return false; t = (t === '' || t === '-' ? t + '0' : t) + ','; }
     else if (/^\d$/.test(k)) { if (t.replace(/\D/g, '').length >= max) return false; t = (t === '0' ? '' : t === '-0' ? '-' : t) + k; }
     else if (k === 'fatto') { conferma(pulito()); return true; }

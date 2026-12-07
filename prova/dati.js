@@ -4,7 +4,7 @@
 // lo schema resta 2, così la prima versione e questa leggono e scrivono gli stessi dati.
 import { CONFIG } from './config.js';
 
-export const VERSIONE = '2.0.0';   // la stessa scritta in sw.js: le prove controllano che coincidano
+export const VERSIONE = '2.0.1';   // la stessa scritta in sw.js: le prove controllano che coincidano
 export const SCHEMA = 2;           // forma dei dati salvati; se cambia, si aggiunge un passo in MIGRAZIONI
 
 // Tutte le chiavi cominciano con "datiCamera.": su github.io lo spazio è condiviso con le altre pagine dello stesso utente.

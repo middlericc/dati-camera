@@ -250,6 +250,7 @@ body[data-luogo=setup] #schermo { padding-bottom: 0; overflow: hidden }
 .tastierino-schermo { min-height: 64px; border-radius: var(--raggio); background: var(--fondo); border: 1.5px solid var(--c); display: flex; align-items: baseline; justify-content: flex-end;
   gap: 6px; padding: 10px 14px; font-size: var(--t1); font-weight: 800 }
 .tastierino-schermo .valore-scritto { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+.tastierino-schermo .valore-scritto.da-sostituire { background: color-mix(in srgb, var(--c) 35%, transparent); border-radius: 6px; padding: 0 4px }
 .tastierino-schermo .vuoto { color: var(--testo2); font-weight: 500; font-size: var(--t3) }
 .tastierino-schermo small { font-size: var(--t3); color: var(--testo2); font-weight: 500 }
 .tastierino-tasti { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spazio) }

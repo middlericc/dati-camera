@@ -357,23 +357,6 @@ function nuovoComeQuesto(m) {
   } } });
 }
 
-/** Il tastierino di ui.js, con una differenza: il valore che c'è si mostra selezionato e il primo tasto (cifra o virgola)
- *  lo sostituisce, come un campo che si apre con tutto selezionato; Cancella lo corregge. Senza, da 1,45 a 1,6 servirebbe
- *  un tocco in più su Svuota. Da portare in ui.js come opzione del tastierino (proposta nel rapporto). */
-function numero(valoreIniziale, opzioni) {
-  const pr = tastierino(valoreIniziale, opzioni);
-  const corpo = [...document.querySelectorAll('.foglio.con-tastierino.aperto .tastierino')].at(-1);
-  if (!corpo || !corpo.premi || !pieno(valoreIniziale)) return pr;
-  let toccato = false;
-  const scritto = corpo.querySelector('.valore-scritto');
-  if (scritto) for (const [k, v] of Object.entries({ background: 'color-mix(in srgb, var(--c) 35%, transparent)', 'border-radius': '6px', padding: '0 4px' })) scritto.style.setProperty(k, v);
-  const primo = k => { if (toccato) return; toccato = true; if (/^(\d|,)$/.test(k)) corpo.premi('svuota'); };
-  corpo.querySelector('.tastierino-tasti')?.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (b) primo(b.dataset.k); }, true);
-  const tasti = ev => { if (ev.metaKey || ev.ctrlKey || ev.altKey) return; const k = ev.key === '.' ? ',' : ev.key; if (/^(\d|,|Backspace|Delete)$/.test(k)) primo(k); };
-  document.addEventListener('keydown', tasti, true);   // prima di quello di ui.js, che ascolta senza cattura
-  return pr.finally(() => document.removeEventListener('keydown', tasti, true));
-}
-
 /** Altezza, inclinazione, distanza col tastierino nostro. "Avanti" porta al prossimo valore ancora vuoto; se sono tutti presi, "Fatto". */
 async function chiediPosizione(m, primo) {
   let campo = primo;
@@ -389,7 +372,7 @@ async function chiediUno(m, campo, avanti) {
   const c = contesto(m); if (!c) return false;
   const { s, g } = c;
   if (campo !== 'inclinazione') {
-    const v = await numero(s[campo] || '', { titolo: campo === 'altezza' ? 'Altezza' : 'Distanza', sezione: 'posizione', unita: 'm', avanti, rapidi: usatiOggi(g, x => x[campo]) });
+    const v = await tastierino(s[campo] || '', { titolo: campo === 'altezza' ? 'Altezza' : 'Distanza', sezione: 'posizione', unita: 'm', avanti, rapidi: usatiOggi(g, x => x[campo]) });
     if (v === null || !m.vivo) return false;
     segnaVisto(m.id, campo);
     if (v === String(m.stato.trova(m.id)?.setup[campo] ?? '')) aggiorna(m, null); else cambia(m, x => { x[campo] = v; }, 'posizione');
@@ -403,7 +386,7 @@ async function chiediUno(m, campo, avanti) {
     if (v === 'bolla' && k && k.premi) { k.premi('svuota'); k.premi('0'); k.premi('fatto'); }
   } });
   for (;;) {
-    const v = await numero(verso === 'bolla' ? '0' : (s.inclinazione && s.inclinazione.gradi) || '', { titolo: 'Inclinazione', sezione: 'posizione', unita: '°', cifre: 3, avanti, sopra,
+    const v = await tastierino(verso === 'bolla' ? '0' : (s.inclinazione && s.inclinazione.gradi) || '', { titolo: 'Inclinazione', sezione: 'posizione', unita: '°', cifre: 3, avanti, sopra,
       rapidi: usatiOggi(g, x => (x.inclinazione && x.inclinazione.verso !== 'bolla' ? x.inclinazione.gradi : '')) });
     if (v === null || !m.vivo) return false;
     const n = Number(v.replace(',', '.'));
@@ -429,7 +412,7 @@ function apriAltro(m) {
         }, 'buono') }) : null),
       el('div', { class: 'fila' },
         valore({ etichetta: 'Primo ciak', valore: String(s.ciakDa), onclick: async () => {
-          const v = await numero(String(s.ciakDa), { titolo: 'Primo ciak', decimali: false, cifre: 3 });
+          const v = await tastierino(String(s.ciakDa), { titolo: 'Primo ciak', decimali: false, cifre: 3 });
           const n = parseInt(v, 10);
           if (v === null || !(n >= 1) || !m.vivo) return;
           cambia(m, x => { const d = n - x.ciakDa; if (!d) return; x.ciakDa = n; if (x.ciakA != null) x.ciakA += d; x.buoni = x.buoni.map(b => b + d); }, 'ciak');

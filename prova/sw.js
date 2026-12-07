@@ -2,7 +2,7 @@
 // Prima la memoria, mai la rete: una rete lenta sul set non fa aspettare. Una versione nuova cambia solo i file, mai i dati.
 // Per pubblicare una versione nuova: cambia VERSIONE qui e in dati.js (le prove controllano che coincidano).
 // FILE: tutti i file della cartella tranne sw.js e .nojekyll (funzioni.mjs controlla che coincidano, nei due sensi).
-const VERSIONE = '2.0.0';
+const VERSIONE = '2.0.1';
 const PREFISSO = 'prova-dati-camera-';            // su github.io la memoria è condivisa con le altre pagine dello stesso utente
 const CACHE = PREFISSO + VERSIONE;
 const FILE = ['./', './index.html', './app.js', './campionario.html', './campionario.js', './config.js', './dati.js',
